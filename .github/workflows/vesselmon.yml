@@ -1,5 +1,5 @@
 name: vesselmon
-on: [push, pull_request]
+on: [push, workflow_call]
 jobs:
   vesselmon:
     runs-on: ubuntu-latest
