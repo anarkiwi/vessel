@@ -1,5 +1,8 @@
 name: test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test-matrix:
     runs-on: ubuntu-latest
@@ -15,3 +18,21 @@ jobs:
       - uses: actions/checkout@v7
       - run: |
           ./build.sh ${{ matrix.arduino-platform }} ${{ matrix.fqbn }}
+  examples:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/examples.yml
+  host-test:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/host-test.yml
+  vesselmon:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/vesselmon.yml
+  ci:
+    if: always()
+    needs: [test-matrix, examples, host-test, vesselmon]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
