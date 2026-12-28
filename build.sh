@@ -3,14 +3,14 @@
 platform=$1
 fqbn=$2
 
-set -e
+set -eo pipefail
 sudo apt-get update && sudo apt-get install wget unzip
 wget -O/tmp/ide.zip https://downloads.arduino.cc/arduino-ide/arduino-ide_2.3.4_Linux_64bit.zip
 unzip /tmp/ide.zip
 find arduino-ide* -name python3 -exec ln -sf $(which python3) {} \;
 mkdir ~/bin
 ln -s ~/arduino*/arduino-ide ~/bin/arduino
-PATH=~/bin:$PATH curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=~/bin sh
+PATH=~/bin:$PATH curl -fsSL --retry 5 --retry-all-errors https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=~/bin sh
 mkdir -p ~/.arduino15/packages
 PATH=~/bin:$PATH arduino-cli config init
 PATH=~/bin:$PATH arduino-cli core update-index
